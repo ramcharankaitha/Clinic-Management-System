@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users collection — each user can read all, write only their own
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Patients collection — any authenticated user can read/write
+    match /patients/{patientId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+    }
+
+    // Tokens collection — any authenticated user can read/write
+    match /tokens/{tokenId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+    }
+
+    // Prescriptions collection — any authenticated user can read/create
+    match /prescriptions/{prescriptionId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+
+    // Bills collection — any authenticated user can read/create
+    match /bills/{billId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+
+    // Logs collection — anyone can create (for pre-auth logging), only auth users read
+    match /logs/{logId} {
+      allow create: if true;
+      allow read: if request.auth != null;
+    }
+  }
+}

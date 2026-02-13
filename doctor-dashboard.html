@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard — MedCore</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader">
+            <i class="fas fa-heartbeat"></i>
+            <p>MedCore</p>
+        </div>
+    </div>
+
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <div class="logo-text">
+                    <h3>MedCore</h3>
+                    <span>Doctor Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <div class="nav-item active" onclick="showSection('overview')">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item" onclick="showSection('patients')">
+                        <i class="fas fa-users"></i>
+                        <span>My Patients</span>
+                    </div>
+                    <div class="nav-item" onclick="showSection('queue')">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Patient Queue</span>
+                        <span class="badge" id="queueBadge">0</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <div class="nav-item" onclick="showSection('prescriptions')">
+                        <i class="fas fa-prescription"></i>
+                        <span>Prescriptions</span>
+                    </div>
+                    <div class="nav-item" onclick="showSection('history')">
+                        <i class="fas fa-history"></i>
+                        <span>Visit History</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="nav-item" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign Out</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="header-icon-btn mobile-menu-btn" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 id="pageTitle">Dashboard</h2>
+                        <div class="breadcrumb">
+                            <span id="currentDate"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search patients..." id="searchInput" oninput="handleSearch(this.value)">
+                    </div>
+                    <button class="header-icon-btn" onclick="showSection('queue')">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot" id="notifDot" style="display:none;"></span>
+                    </button>
+                    <div class="user-profile" id="userProfile">
+                        <div class="user-avatar" id="userAvatar">D</div>
+                        <div class="user-info">
+                            <div class="name" id="userName">Doctor</div>
+                            <div class="role" id="userRole">Doctor</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+
+                <!-- Overview Section -->
+                <section id="section-overview" class="dashboard-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card animate-fade-in delay-1">
+                            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                            <div class="stat-value" id="statTotalPatients">0</div>
+                            <div class="stat-label">Total Patients</div>
+                        </div>
+                        <div class="stat-card animate-fade-in delay-2">
+                            <div class="stat-icon green"><i class="fas fa-calendar-check"></i></div>
+                            <div class="stat-value" id="statTodayVisits">0</div>
+                            <div class="stat-label">Today's Visits</div>
+                        </div>
+                        <div class="stat-card animate-fade-in delay-3">
+                            <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+                            <div class="stat-value" id="statInQueue">0</div>
+                            <div class="stat-label">In Queue</div>
+                        </div>
+                        <div class="stat-card animate-fade-in delay-4">
+                            <div class="stat-icon purple"><i class="fas fa-prescription-bottle-alt"></i></div>
+                            <div class="stat-value" id="statPrescriptions">0</div>
+                            <div class="stat-label">Prescriptions Given</div>
+                        </div>
+                    </div>
+
+                    <div class="content-grid">
+                        <!-- Today's Queue -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-list-ol" style="margin-right:8px;color:var(--primary)"></i> Today's Queue</h3>
+                                <button class="btn btn-sm btn-secondary" onclick="refreshQueue()">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                            </div>
+                            <div class="card-body no-padding">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Token</th>
+                                            <th>Patient</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="queueTableBody">
+                                        <tr>
+                                            <td colspan="4">
+                                                <div class="empty-state" style="padding:30px;">
+                                                    <i class="fas fa-inbox"></i>
+                                                    <p>No patients in queue</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-clock" style="margin-right:8px;color:var(--success)"></i> Recent Activity</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="timeline" id="activityTimeline">
+                                    <div class="empty-state" style="padding:20px;">
+                                        <i class="fas fa-history"></i>
+                                        <p>No recent activity</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Patients Section -->
+                <section id="section-patients" class="dashboard-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-users" style="margin-right:8px;color:var(--primary)"></i> All Patients</h3>
+                        </div>
+                        <div class="card-body no-padding">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Age / Gender</th>
+                                        <th>Phone</th>
+                                        <th>Last Visit</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patientsTableBody">
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="empty-state" style="padding:40px;">
+                                                <i class="fas fa-user-friends"></i>
+                                                <h4>No patients yet</h4>
+                                                <p>Patient records will appear here once they are registered by the receptionist.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Queue Section -->
+                <section id="section-queue" class="dashboard-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-clipboard-list" style="margin-right:8px;color:var(--warning)"></i> Patient Queue</h3>
+                            <button class="btn btn-sm btn-secondary" onclick="refreshQueue()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="card-body no-padding">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Token #</th>
+                                        <th>Patient</th>
+                                        <th>Age / Gender</th>
+                                        <th>Reason</th>
+                                        <th>Wait Time</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fullQueueTableBody">
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="empty-state" style="padding:40px;">
+                                                <i class="fas fa-clipboard-list"></i>
+                                                <h4>Queue is empty</h4>
+                                                <p>No patients are currently waiting.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Prescriptions Section -->
+                <section id="section-prescriptions" class="dashboard-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-prescription" style="margin-right:8px;color:var(--secondary)"></i> Prescriptions</h3>
+                        </div>
+                        <div class="card-body no-padding">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Patient</th>
+                                        <th>Diagnosis</th>
+                                        <th>Medications</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="prescriptionsTableBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state" style="padding:40px;">
+                                                <i class="fas fa-prescription-bottle"></i>
+                                                <h4>No prescriptions</h4>
+                                                <p>Prescriptions you write will appear here.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Visit History Section -->
+                <section id="section-history" class="dashboard-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history" style="margin-right:8px;color:var(--info)"></i> Visit History</h3>
+                        </div>
+                        <div class="card-body no-padding">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Token</th>
+                                        <th>Patient</th>
+                                        <th>Diagnosis</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state" style="padding:40px;">
+                                                <i class="fas fa-history"></i>
+                                                <h4>No visit history</h4>
+                                                <p>Completed consultations will appear here.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Patient Detail Modal -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal" style="max-width:700px;">
+            <div class="modal-header">
+                <h3 id="modalPatientName">Patient Details</h3>
+                <button class="modal-close" onclick="closeModal('patientModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="patientDetailContent">
+                    <!-- Filled dynamically -->
+                </div>
+
+                <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;">
+
+                <h4 style="font-size:15px;font-weight:700;margin-bottom:16px;">
+                    <i class="fas fa-prescription" style="color:var(--primary);margin-right:8px;"></i>
+                    Write Prescription
+                </h4>
+                <form id="prescriptionForm" onsubmit="savePrescription(event)">
+                    <input type="hidden" id="rxPatientId">
+                    <input type="hidden" id="rxTokenId">
+                    <div class="form-group">
+                        <label>Diagnosis</label>
+                        <input type="text" class="form-control" id="rxDiagnosis" placeholder="Enter diagnosis" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Symptoms</label>
+                        <input type="text" class="form-control" id="rxSymptoms" placeholder="e.g., Fever, Headache, Cough">
+                    </div>
+                    <div class="form-group">
+                        <label>Medications</label>
+                        <textarea class="form-control" id="rxMedications" placeholder="Enter medications, one per line" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Advice / Notes</label>
+                            <textarea class="form-control" id="rxNotes" placeholder="Additional notes or advice"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Follow-up Date</label>
+                            <input type="date" class="form-control" id="rxFollowUp">
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding:16px 0 0;border-top:none;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('patientModal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save & Complete Visit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Prescription Modal -->
+    <div class="modal-overlay" id="viewPrescriptionModal">
+        <div class="modal" style="max-width:600px;">
+            <div class="modal-header">
+                <h3>Prescription Details</h3>
+                <button class="modal-close" onclick="closeModal('viewPrescriptionModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewPrescriptionContent">
+                <!-- Filled dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/doctor.js"></script>
+</body>
+</html>

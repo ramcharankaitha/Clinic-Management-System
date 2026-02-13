@@ -1,0 +1,12 @@
+/* ============================================
+   MedCore — Dashboard Section Visibility
+   ============================================ */
+
+.dashboard-section {
+    display: none;
+}
+
+.dashboard-section.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
